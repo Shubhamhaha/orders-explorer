@@ -1,5 +1,7 @@
 # Orders Explorer
 
+[Open the live demo](https://orders-explorer-ten.vercel.app/)
+
 A React and TypeScript demo for exploring 50,000 unique synthetic orders from October 2023 through September 2026. The original 50,030 rows are included with the project. Normalization merges 30 duplicate IDs. No backend, API keys or external dataset are required.
 
 ## Try it
