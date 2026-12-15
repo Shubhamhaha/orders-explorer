@@ -1,3 +1,4 @@
+import { Overview } from './components/Overview';
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { DetailsPanel } from './components/DetailsPanel';
 import { loadOrders } from './data/loadOrders';
@@ -26,7 +27,9 @@ export default function App() {
   const [pin, setPin] = useState<ColumnKey | null>(initial.state.pin);
   const [selected, setSelected] = useState<Set<string>>(initial.state.selected);
   const [urlError, setUrlError] = useState<string | null>(initial.error);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [overview, setOverview] = useState(() => window.innerWidth > 760 && window.innerHeight > 580);
+  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [detail, setDetail] = useState<Order | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -60,7 +63,7 @@ export default function App() {
   useEffect(() => {
     const t = setTimeout(() => {
       const search = buildSearch({ filter, sort, pin, selected });
-      if (search !== window.location.search) {
+      if (window.location.protocol !== 'file:' && search !== window.location.search) {
         window.history.replaceState(null, '', `${window.location.pathname}${search}${window.location.hash}`);
       }
     }, 200);
@@ -99,7 +102,7 @@ export default function App() {
   };
 
   if (load.status === 'loading') {
-    return <div className="center-screen" role="status">Loading orders…</div>;
+    return <div className="center-screen" role="status">Preparing demo orders…</div>;
   }
   if (load.status === 'error') {
     return (
@@ -114,17 +117,27 @@ export default function App() {
   const hiddenSelected = selected.size - visibleSelected;
 
   return (
-    <div className="app">
+    <div className="app" data-theme={dark ? 'dark' : 'light'}>
+      <div className="mast">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#087b70"/>
+          <path d="m7 12 10-5 10 5-10 5zM7 17l10 5 10-5M7 22l10 5 10-5" stroke="white" fill="none" strokeWidth="2" strokeLinejoin="round"/>
+        </svg>
+        <h1>Orders Explorer</h1><span className="demo">Demo data</span>
+        <span className="spacer"/>
+        <button className="btn" aria-expanded={overview} onClick={() => setOverview(!overview)}>Overview {overview ? '−' : '+'}</button>
+        <button className="btn theme" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'}</button>
+      </div>
+      {overview && <Overview rows={rows} />}
       <header className="topbar">
-        <h1>Orders Explorer</h1>
-        <span className="count" aria-live="polite">
+                <span className="count" aria-live="polite">
           <strong>{formatCount(rows.length)}</strong> of {formatCount(total)} orders
         </span>
         <button
           type="button"
           className={`btn${showFilters ? ' on' : ''}`}
           aria-expanded={showFilters}
-          onClick={() => setShowFilters((v) => !v)}
+          onClick={() => { setDetail(null); setShowFilters(!showFilters); }}
         >
           Filters{active ? ` (${active})` : ''}
         </button>
@@ -157,7 +170,7 @@ export default function App() {
       <div className="body">
         {showFilters ? (
           <aside className="sidebar" aria-label="Filter builder">
-            <h2>Filters</h2>
+            <h2>Filters <button className="btn" onClick={() => setShowFilters(false)}>Done</button></h2>
             <FilterBuilder filter={filter} onChange={setFilter} />
           </aside>
         ) : null}
@@ -172,7 +185,7 @@ export default function App() {
             selected={selected}
             onSelectionChange={setSelected}
             visibleSelected={visibleSelected}
-            onOpen={setDetail}
+            onOpen={(order) => { if (window.innerWidth <= 760) setShowFilters(false); setDetail(order); }}
             stale={stale}
             empty={
               <div className="empty">

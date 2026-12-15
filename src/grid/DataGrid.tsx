@@ -147,6 +147,10 @@ export function DataGrid({ rows, sort, onSort, pin, onPin, selected, onSelection
     const rowEl = (e.target as HTMLElement).closest<HTMLElement>('.grid-row');
     if (!rowEl) return;
     const i = Number(rowEl.dataset.row);
+      if ((e.target as HTMLElement).closest('.order-link') && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+        onOpen(rows[i]);
+        return;
+      }
     const cellEl = (e.target as HTMLElement).closest<HTMLElement>('[data-col]');
     const key = cellEl ? cols[Number(cellEl.dataset.col)].key : focus?.col ?? cols[0].key;
     setFocus({ row: i, col: key });

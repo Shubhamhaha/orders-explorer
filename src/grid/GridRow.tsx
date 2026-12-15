@@ -43,7 +43,7 @@ export const GridRow = memo(function GridRow({ order, index, selected, focusKey,
             title={title && title !== '—' ? title : undefined}
           >
             {c.key === 'status' ? <span className={`dot st-${order.status}`} aria-hidden="true" /> : null}
-            <span className="cell-text">{text}</span>
+            {c.key === 'id' ? <button type="button" className="order-link" tabIndex={-1}>{text}</button> : <span className="cell-text">{text}</span>}
           </div>
         );
       })}

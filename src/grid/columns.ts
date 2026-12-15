@@ -20,15 +20,15 @@ export const NOTES_PREVIEW_CHARS = 140;
 const payment = (v: string) => (v === 'upi' || v === 'cod' ? v.toUpperCase() : v === 'netbanking' ? 'Net banking' : titleCase(v));
 
 export const COLUMNS: Column[] = [
-  { key: 'id', label: 'Order ID', width: 112, align: 'left', text: (o) => o.id },
+  { key: 'id', label: 'Order ID', width: 142, align: 'left', text: (o) => o.id },
   { key: 'customer', label: 'Customer', width: 150, align: 'left', text: (o) => o.customer || '—' },
-  { key: 'email', label: 'Email', width: 220, align: 'left', text: (o) => o.email || '—' },
-  { key: 'status', label: 'Status', width: 100, align: 'left', text: (o) => titleCase(o.status) },
+  { key: 'status', label: 'Status', width: 126, align: 'left', text: (o) => titleCase(o.status) },
   { key: 'amount', label: 'Amount', width: 124, align: 'right', text: (o) => formatINR(o.amount) },
-  { key: 'createdAt', label: 'Created (UTC)', width: 132, align: 'left', text: (o) => formatDate(o.createdAt) },
-  { key: 'updatedAt', label: 'Updated (UTC)', width: 132, align: 'left', text: (o) => formatDate(o.updatedAt) },
+  { key: 'createdAt', label: 'Created (UTC)', width: 164, align: 'left', text: (o) => formatDate(o.createdAt) },
+  { key: 'updatedAt', label: 'Updated (UTC)', width: 164, align: 'left', text: (o) => formatDate(o.updatedAt) },
   { key: 'region', label: 'Region', width: 96, align: 'left', text: (o) => titleCase(o.region) },
   { key: 'channel', label: 'Channel', width: 80, align: 'left', text: (o) => titleCase(o.channel) },
+  { key: 'email', label: 'Email', width: 220, align: 'left', text: (o) => o.email || '—' },
   { key: 'priority', label: 'Priority', width: 76, align: 'right', text: (o) => (o.priority === null ? 'None' : String(o.priority)) },
   { key: 'paymentMethod', label: 'Payment', width: 100, align: 'left', text: (o) => payment(o.paymentMethod) },
   { key: 'itemCount', label: 'Items', width: 60, align: 'right', text: (o) => (o.itemCount === null ? '—' : String(o.itemCount)) },
